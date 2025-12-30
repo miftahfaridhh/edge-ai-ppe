@@ -1,0 +1,9 @@
+names:
+  0: person
+  1: hardhat
+  2: safety_vest
+  3: no_hardhat
+  4: no_safety_vest
+path: /home/palideu/self-project/edge-ai-ppe/data/ppe_dataset
+train: images/train
+val: images/val

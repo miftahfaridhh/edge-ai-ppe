@@ -1,0 +1,88 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+.env
+.venv
+env/
+venv/
+ENV/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Testing
+.tox/
+.coverage
+.coverage.*
+htmlcov/
+.pytest_cache/
+.mypy_cache/
+
+# Models and weights (large files)
+*.pt
+*.pth
+*.onnx
+*.engine
+*.plan
+*.trt
+models/*.pt
+models/*.onnx
+models/*.engine
+
+# Dataset
+data/
+datasets/
+*.zip
+*.tar.gz
+
+# Training outputs
+runs/
+outputs/
+logs/
+wandb/
+mlruns/
+
+# Jupyter
+.ipynb_checkpoints/
+
+# Temporary
+*.log
+*.tmp
+*.temp
+.DS_Store
+Thumbs.db
+
+# Secrets
+*.pem
+*.key
+.env.local
+.env.*.local
+secrets/
+
+# Cache
+.cache/
+*.cache

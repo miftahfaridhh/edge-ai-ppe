@@ -1,0 +1,67 @@
+# =============================================================================
+# Docker Compose for Jetson Nano Deployment
+# =============================================================================
+# Run: docker-compose -f docker/docker-compose.jetson.yml up
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------------------------
+  # PPE Detection on Jetson
+  # ---------------------------------------------------------------------------
+  ppe:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.jetson
+    image: ppe-jetson:latest
+    container_name: ppe-jetson
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - ../models:/app/models
+      - ../configs:/app/configs
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /dev/video0:/dev/video0
+    devices:
+      - /dev/video0:/dev/video0
+    privileged: true
+    network_mode: host
+    command: >
+      python3 -m src.inference.ppe_pipeline
+      --source 0
+      --model models/tensorrt/ppe_detector_fp16.engine
+      --show
+      --alert
+
+  # ---------------------------------------------------------------------------
+  # Compliance Monitoring Mode
+  # ---------------------------------------------------------------------------
+  compliance:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.jetson
+    image: ppe-jetson:latest
+    container_name: ppe-compliance
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - DISPLAY=${DISPLAY}
+    volumes:
+      - ../models:/app/models
+      - ../configs:/app/configs
+      - ../logs:/app/logs
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /dev/video0:/dev/video0
+    devices:
+      - /dev/video0:/dev/video0
+    privileged: true
+    network_mode: host
+    command: >
+      python3 -m src.inference.ppe_pipeline
+      --source 0
+      --mode compliance
+      --zone configs/zones.yaml
+      --log logs/compliance.csv

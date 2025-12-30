@@ -1,0 +1,45 @@
+# =============================================================================
+# Dockerfile for PPE Detection Training
+# =============================================================================
+# Build: docker build -f docker/Dockerfile.training -t ppe-training .
+# Run:   docker run --gpus all -v $(pwd):/app ppe-training
+# =============================================================================
+
+FROM ultralytics/ultralytics:latest-python
+
+LABEL maintainer="Muhammad Miftah Faridh"
+LABEL description="Edge AI PPE Detection - Training Environment"
+
+# Set environment variables
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+# Install additional dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    wget \
+    curl \
+    unzip \
+    libgl1-mesa-glx \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install additional Python packages
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
+
+# Install Roboflow for dataset download
+RUN pip install --no-cache-dir roboflow
+
+# Copy source code
+COPY . .
+
+# Create directories
+RUN mkdir -p models/weights data/datasets runs/training logs
+
+# Default command
+CMD ["yolo", "detect", "train", "--help"]

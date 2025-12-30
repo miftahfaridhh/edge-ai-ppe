@@ -1,0 +1,57 @@
+# =============================================================================
+# Dockerfile for PPE Detection on Jetson Nano
+# =============================================================================
+# Build on Jetson: docker build -f docker/Dockerfile.jetson -t ppe-jetson .
+# Run: docker run --runtime nvidia -v $(pwd)/models:/app/models ppe-jetson
+# =============================================================================
+
+FROM nvcr.io/nvidia/l4t-pytorch:r35.2.1-pth2.0-py3
+
+LABEL maintainer="Muhammad Miftah Faridh"
+LABEL description="Edge AI PPE Detection - Jetson Nano Deployment"
+
+# Set environment variables
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PYTHONUNBUFFERED=1
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgl1-mesa-glx \
+    libglib2.0-0 \
+    libsm6 \
+    libxext6 \
+    libxrender-dev \
+    v4l-utils \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Copy requirements
+COPY requirements.txt .
+
+# Install Python dependencies (Jetson-compatible)
+RUN pip3 install --no-cache-dir --upgrade pip && \
+    pip3 install --no-cache-dir \
+    opencv-python>=4.8.0 \
+    numpy>=1.24.0 \
+    pyyaml>=6.0
+
+# Install ONNX Runtime for TensorRT
+RUN pip3 install --no-cache-dir \
+    onnxruntime-gpu>=1.15.0 || \
+    pip3 install --no-cache-dir onnxruntime>=1.15.0
+
+# Copy source code
+COPY src/ ./src/
+COPY configs/ ./configs/
+COPY models/ ./models/
+
+# Create directories
+RUN mkdir -p logs outputs
+
+# Health check
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD python3 -c "import cv2; import numpy; print('OK')" || exit 1
+
+# Default command
+CMD ["python3", "-m", "src.inference.ppe_pipeline"]

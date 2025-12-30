@@ -1,0 +1,28 @@
+# =============================================================================
+# PPE Detection Dataset Configuration
+# =============================================================================
+# Format: YOLOv8 dataset configuration
+# =============================================================================
+
+# Dataset paths (relative to training directory)
+path: data/datasets/ppe
+train: images/train
+val: images/val
+test: images/test
+
+# Classes
+names:
+  0: helmet
+  1: no_helmet
+  2: vest
+  3: no_vest
+  4: goggles
+  5: mask
+  6: gloves
+  7: person
+
+# Number of classes
+nc: 8
+
+# Optional: Download script
+# download: scripts/download_dataset.sh

@@ -1,0 +1,31 @@
+# =============================================================================
+# Edge AI PPE Detection - Requirements
+# =============================================================================
+
+# Core
+numpy>=1.24.0
+opencv-python>=4.8.0
+pyyaml>=6.0
+pillow>=10.0.0
+
+# Object Detection
+ultralytics>=8.0.0
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Inference
+onnxruntime>=1.15.0
+
+# Dataset Download
+roboflow>=1.1.0
+
+# Training monitoring
+tensorboard>=2.14.0
+tqdm>=4.65.0
+
+# Reporting
+pandas>=2.0.0
+
+# API (optional)
+# fastapi>=0.103.0
+# uvicorn>=0.23.0

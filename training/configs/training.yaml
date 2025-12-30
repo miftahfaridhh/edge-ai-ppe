@@ -1,0 +1,80 @@
+# =============================================================================
+# PPE Detection Training Configuration
+# =============================================================================
+
+# Model settings
+model:
+  base: yolov8n.pt  # nano for edge deployment
+  # Alternatives: yolov8s.pt (small), yolov8m.pt (medium)
+
+# Training settings
+training:
+  epochs: 100
+  batch_size: 16
+  image_size: 640
+  patience: 20
+  workers: 8
+
+# Optimizer
+optimizer:
+  type: SGD
+  lr0: 0.01
+  momentum: 0.937
+  weight_decay: 0.0005
+
+# Learning rate scheduler
+scheduler:
+  warmup_epochs: 3.0
+  warmup_momentum: 0.8
+  warmup_bias_lr: 0.1
+
+# Augmentation
+augmentation:
+  hsv_h: 0.015
+  hsv_s: 0.7
+  hsv_v: 0.4
+  degrees: 0.0
+  translate: 0.1
+  scale: 0.5
+  shear: 0.0
+  perspective: 0.0
+  flipud: 0.0
+  fliplr: 0.5
+  mosaic: 1.0
+  mixup: 0.0
+  copy_paste: 0.0
+
+# PPE-specific settings
+ppe:
+  # Classes to detect
+  classes:
+    - helmet
+    - no_helmet
+    - vest
+    - no_vest
+    - goggles
+    - mask
+    - gloves
+    - person
+
+  # Compliance rules per zone
+  zones:
+    construction:
+      required: [helmet, vest]
+      optional: [goggles, gloves]
+
+    laboratory:
+      required: [goggles, mask, gloves]
+      optional: []
+
+    warehouse:
+      required: [vest]
+      optional: [helmet]
+
+# Output
+output:
+  project: runs/ppe_detection
+  name: exp
+  save: true
+  save_period: 10
+  plots: true

@@ -1,0 +1,91 @@
+# =============================================================================
+# Docker Compose for Edge AI PPE Detection
+# =============================================================================
+# Training:  docker-compose up training
+# Inference: docker-compose up inference
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------------------------
+  # Training Service (GPU required)
+  # ---------------------------------------------------------------------------
+  training:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.training
+    image: ppe-training:latest
+    container_name: ppe-training
+    runtime: nvidia
+    environment:
+      - NVIDIA_VISIBLE_DEVICES=all
+      - NVIDIA_DRIVER_CAPABILITIES=compute,utility
+    volumes:
+      - ../data:/app/data
+      - ../models:/app/models
+      - ../runs:/app/runs
+      - ../training:/app/training
+    command: >
+      yolo detect train
+      data=data/datasets/ppe/dataset.yaml
+      model=yolov8n.pt
+      epochs=100
+      batch=16
+      imgsz=640
+      project=runs/ppe_detection
+      name=exp
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+  # ---------------------------------------------------------------------------
+  # Dataset Download Service
+  # ---------------------------------------------------------------------------
+  download-dataset:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.training
+    image: ppe-training:latest
+    container_name: ppe-download
+    volumes:
+      - ../data:/app/data
+      - ../scripts:/app/scripts
+    command: bash scripts/download_dataset.sh
+
+  # ---------------------------------------------------------------------------
+  # Inference Service (for testing)
+  # ---------------------------------------------------------------------------
+  inference:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.training
+    image: ppe-training:latest
+    container_name: ppe-inference
+    volumes:
+      - ../models:/app/models
+      - ../configs:/app/configs
+      - /dev/video0:/dev/video0
+    devices:
+      - /dev/video0:/dev/video0
+    privileged: true
+    environment:
+      - DISPLAY=${DISPLAY}
+    command: python -m src.inference.ppe_pipeline --source 0 --show
+    network_mode: host
+
+  # ---------------------------------------------------------------------------
+  # TensorBoard for monitoring training
+  # ---------------------------------------------------------------------------
+  tensorboard:
+    image: tensorflow/tensorflow:latest
+    container_name: ppe-tensorboard
+    ports:
+      - "6008:6006"
+    volumes:
+      - ../runs:/logs
+    command: tensorboard --logdir=/logs --host=0.0.0.0 --port=6006
