@@ -7,8 +7,11 @@
 
 FROM ultralytics/ultralytics:latest-python
 
-LABEL maintainer="Muhammad Miftah Faridh"
+LABEL maintainer="miftahfaridhh"
 LABEL description="Edge AI PPE Detection - Training Environment"
+LABEL org.opencontainers.image.source="https://github.com/miftahfaridhh/edge-ai-ppe"
+LABEL org.opencontainers.image.description="PPE Detection Training"
+LABEL org.opencontainers.image.licenses="MIT"
 
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive

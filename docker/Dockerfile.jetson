@@ -7,8 +7,11 @@
 
 FROM nvcr.io/nvidia/l4t-pytorch:r35.2.1-pth2.0-py3
 
-LABEL maintainer="Muhammad Miftah Faridh"
+LABEL maintainer="miftahfaridhh"
 LABEL description="Edge AI PPE Detection - Jetson Nano Deployment"
+LABEL org.opencontainers.image.source="https://github.com/miftahfaridhh/edge-ai-ppe"
+LABEL org.opencontainers.image.description="PPE Detection for Jetson Nano"
+LABEL org.opencontainers.image.licenses="MIT"
 
 # Set environment variables
 ENV DEBIAN_FRONTEND=noninteractive
